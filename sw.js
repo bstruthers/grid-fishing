@@ -1,5 +1,6 @@
-const cacheName = 'grid-fishing-v3.2';
-const contentToCache = [
+const PREFIX = 'grid-fishing-';
+const CACHE = PREFIX + 'v4';
+const ASSETS = [
   '/',
   '/index.html',
   '/icons/fish-16x16.png',
@@ -15,41 +16,51 @@ const contentToCache = [
   '/icons/fish-192x192.png',
   '/icons/fish-384x384.png',
   '/icons/fish-512x512.png',
+  '/fonts/shantell-sans.woff2',
   '/manifest.webmanifest'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(cacheName).then((cache) => {
-    return cache.addAll(contentToCache);
+  e.waitUntil(caches.open(CACHE).then((cache) => {
+    cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })))
   }));
+
+  if ('addRoutes' in e) {
+    e.addRoutes({
+      condition: { urlPattern: '/icons/*', requestMethod: 'get' },
+      source: { cacheName: CACHE }
+    });
+    e.addRoutes({
+      condition: { urlPattern: '/fonts/*', requestMethod: 'get' },
+      source: { cacheName: CACHE }
+    });
+  }
 });
 
 self.addEventListener('fetch', (e) => {
-  e.respondWith(caches.match(e.request).then((r) => {
-    return r || fetch(e.request).then((response) => {
-      return caches.open(cacheName).then((cache) => {
-        cache.put(e.request, response.clone());
-        return response;
-      });
-  })}));
+  const { request } = e;
+  if (request.method !== 'GET') return;
+
+  if (ASSETS.includes(new URL(request.url).pathname)) {
+    e.respondWith(
+      caches.match(request, { cacheName: CACHE }).then(match => match || fetch(request))
+    );
+  }
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then((keys) => {
-		return Promise.all(keys.filter((key) => {
-			return cacheName !== key
-		}).map(function (key) {
-			return caches.delete(key);
-		}));
-	}).then(() => {
-    return clients.claim();
-  }));
+  e.waitUntil((async () => {
+    for (const key of await caches.keys()) {
+      if (key.startsWith(PREFIX) && key !== CACHE) await caches.delete(key);
+    }
+    await self.registration.navigationPreload?.enable();
+  })());
 });
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
 
-  e.waitUntil(async function() {
+  e.waitUntil((async () => {
     const allClients = await clients.matchAll({
       includeUncontrolled: true,
       type: 'all'
@@ -68,5 +79,5 @@ self.addEventListener('notificationclick', (e) => {
     } else {
       return clients.openWindow('/');
     }
-  }());
+  })());
 });
