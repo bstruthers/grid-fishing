@@ -64,6 +64,7 @@
                                   color-mix(in srgb, var(--color-ocean-blue), transparent 17%));
       display: grid;
       grid-template-rows: auto 1fr auto;
+      -webkit-tap-highlight-color: transparent;
     }
 
     abbr { text-decoration: none; }
@@ -158,8 +159,7 @@
         padding: 8px 16px;
         width: 100%;
       }
-
-      #cast:active {
+      #cast:active:not(:disabled) {
         box-shadow: none;
         transform: translateY(5px);
       }
