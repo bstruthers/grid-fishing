@@ -14,7 +14,7 @@ None. Download the `index.html` and open in your browser of choice. No framework
 
 [Josh Comeau](https://www.joshwcomeau.com/) for sharing his knowledge and his CSS Reset.
 
-[Scott Adams](https://dilbert.com/about) for his the creation of "Carpet Fishing" in the Sept 30, 2007 Dilbert cartoon.
+[Scott Adams](https://dilbert.com) for his the creation of "Carpet Fishing" in the Sept 30, 2007 Dilbert cartoon.
 
 [Shantell Martin](https://shantellsans.com/process) for creating and sharing Shantell Sans.
 
