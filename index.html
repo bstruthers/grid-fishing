@@ -373,6 +373,12 @@
           Grid <abbr title="Fishing">Fishin'</abbr> is inspired by Dilbert's "Carpet Fishing" game described in the Sept 30, 2007 cartoon.
         </dd>
         <dt>
+          Thanks
+        </dt>
+        <dd>
+          Thanks to <a href="https://www.joshwcomeau.com/">Josh Comeau<a/> for sharing his knowledge and his CSS Reset and thanks to <a href="https://shantellsans.com/process">Shantell Martin</a> for creating and sharing Shantell Sans.
+        </dd>
+        <dt>
           Source
         </dt>
         <dd>
@@ -415,6 +421,7 @@
     const alert = doc.getElementById('alert');
     const alertMessage = doc.getElementById('alertMessage');
 
+    const canNotify = 'Notification' in window && 'serviceWorker' in navigator;
     let notificationsAreDisabled = false;
 
     // Inputs
@@ -432,8 +439,9 @@
     height.addEventListener('focus', () => { height.select(); });
     maxMinutes.addEventListener('focus', () => { maxMinutes.select(); });
 
-    if (Notification.permission === "denied") {
+    if (!canNotify || Notification.permission === "denied") {
       notificationsAreDisabled = true;
+      notify.checked = false;
       notify.disabled = true;
     } else {
       notify.addEventListener('change', () => {
@@ -458,7 +466,7 @@
 
       const gridWidth = parseInt(width.value, 10);
       const gridHeight = parseInt(height.value, 10);
-      const minutes = parseInt(maxMinutes.value, 10);
+      let minutes = parseInt(maxMinutes.value, 10);
 
       if (isNaN(gridWidth) || isNaN(gridHeight)) return;
 
@@ -557,7 +565,7 @@
       castTheLine();
     });
   
-    navigator.serviceWorker.addEventListener('message', castTheLine);
+    navigator.serviceWorker?.addEventListener('message', castTheLine);
 
     doc.addEventListener('resume', bob);
   </script>
